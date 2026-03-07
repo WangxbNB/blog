@@ -57,6 +57,24 @@ pnpm start
 
 默认端口为 `3000`。
 
+如需修改默认端口，在 `.env` 中添加或修改：
+
+```bash
+PORT="3000"
+```
+
+例如改成 `8080`：`PORT="8080"`。
+
+生产启动命令使用：
+
+```bash
+pnpm start
+```
+
+说明：不要手动只运行 `node .next/standalone/server.js` 后就拷贝目录到其他电脑。
+`standalone` 运行时还需要 `/.next/static` 和 `/public` 资源，否则页面会只剩文字（CSS 404）。
+当前 `pnpm start` 已自动同步这些资源。
+
 ## RSS 订阅说明
 
 - 主地址：`/rss.xml`
