@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { CommentStatus } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 
@@ -68,5 +69,34 @@ export async function getApprovedComments(slug: string) {
       content: true,
       createdAt: true,
     },
+  });
+}
+
+export async function listCommentsForAdmin() {
+  return prisma.comment.findMany({
+    orderBy: {
+      createdAt: "desc",
+    },
+    select: {
+      id: true,
+      slug: true,
+      author: true,
+      content: true,
+      status: true,
+      createdAt: true,
+    },
+  });
+}
+
+export async function updateCommentStatus(id: string, status: CommentStatus) {
+  return prisma.comment.update({
+    where: { id },
+    data: { status },
+  });
+}
+
+export async function deleteComment(id: string) {
+  return prisma.comment.delete({
+    where: { id },
   });
 }

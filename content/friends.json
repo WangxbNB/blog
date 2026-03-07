@@ -1,0 +1,24 @@
+[
+  {
+    "id": "-",
+    "name": "NEKOTSUKI",
+    "url": "https://www.catsuki.cc",
+    "slogan": "好奇猫a的博客",
+    "avatar": "好奇猫a",
+    "avatarUrl": "https://www.catsuki.cc/favicon/avatar-icon.jpg"
+  },
+  {
+    "id": "mujin",
+    "name": "木槿笔记",
+    "url": "https://example.org",
+    "slogan": "长期主义与工程实践",
+    "avatar": "MJ"
+  },
+  {
+    "id": "beian",
+    "name": "北岸实验室",
+    "url": "https://example.net",
+    "slogan": "从 0 到 1 的产品构建",
+    "avatar": "BA"
+  }
+]

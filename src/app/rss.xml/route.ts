@@ -1,28 +1,45 @@
 import { getAllPostsMeta } from "@/lib/content";
+import { siteConfig } from "@/lib/site";
 
-export async function GET() {
-  const siteUrl = process.env.SITE_URL || "http://localhost:3000";
+function escapeXml(input: string): string {
+  return input
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&apos;");
+}
+
+export async function GET(request: Request) {
+  const fromRequest = new URL(request.url).origin;
+  const siteUrl = (process.env.SITE_URL || fromRequest || siteConfig.siteUrl).replace(/\/$/, "");
   const posts = getAllPostsMeta();
+  const now = new Date().toUTCString();
 
   const items = posts
     .map(
       (post) => `
       <item>
-        <title><![CDATA[${post.title}]]></title>
+        <title>${escapeXml(post.title)}</title>
         <link>${siteUrl}/posts/${post.slug}</link>
-        <guid>${siteUrl}/posts/${post.slug}</guid>
+        <guid isPermaLink="true">${siteUrl}/posts/${post.slug}</guid>
         <pubDate>${new Date(post.date).toUTCString()}</pubDate>
-        <description><![CDATA[${post.description}]]></description>
+        <description>${escapeXml(post.description)}</description>
       </item>`,
     )
     .join("\n");
 
-  const xml = `<?xml version="1.0" encoding="UTF-8" ?>
-<rss version="2.0">
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="${siteUrl}/rss.xsl"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>个人博客</title>
+    <title>${escapeXml(siteConfig.title)}</title>
     <link>${siteUrl}</link>
-    <description>个人博客 RSS 订阅</description>
+    <description>${escapeXml(siteConfig.description)}</description>
+    <language>zh-cn</language>
+    <lastBuildDate>${now}</lastBuildDate>
+    <atom:link href="${siteUrl}/rss.xml" rel="self" type="application/rss+xml" />
+    <generator>Next.js</generator>
     ${items}
   </channel>
 </rss>`;
@@ -30,6 +47,7 @@ export async function GET() {
   return new Response(xml, {
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",
+      "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
     },
   });
 }

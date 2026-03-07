@@ -21,6 +21,16 @@ export type Post = PostMeta & {
   contentHtml: string;
 };
 
+export type PostSearchDoc = {
+  slug: string;
+  title: string;
+  description: string;
+  category: string;
+  tags: string[];
+  date: string;
+  content: string;
+};
+
 const postsDirectory = path.join(process.cwd(), "content", "posts");
 
 type FrontMatter = {
@@ -41,7 +51,17 @@ function normalizeDate(value: string | Date | undefined): string {
     return value.toISOString().slice(0, 10);
   }
 
-  const parsed = new Date(value);
+  const raw = String(value).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+    return raw;
+  }
+
+  // Avoid ambiguous strings like "Sat Feb 28" that lose the year information.
+  if (!/\d{4}/.test(raw)) {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  const parsed = new Date(raw);
   if (Number.isNaN(parsed.getTime())) {
     return new Date().toISOString().slice(0, 10);
   }
@@ -95,7 +115,19 @@ function getMarkdownFiles(): string[] {
     .filter((file) => file.endsWith(".md") || file.endsWith(".mdx"));
 }
 
-export function getAllPostsMeta(): PostMeta[] {
+function toPlainText(markdown: string): string {
+  return markdown
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/`[^`]*`/g, " ")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/^#+\s+/gm, "")
+    .replace(/[>*_~\-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function getAllPostsMeta(options?: { includeDraft?: boolean }): PostMeta[] {
   const files = getMarkdownFiles();
 
   const posts = files.map((fileName) => {
@@ -107,8 +139,46 @@ export function getAllPostsMeta(): PostMeta[] {
     return normalizeFrontMatter(slug, data as FrontMatter, content);
   });
 
+  const includeDraft = options?.includeDraft || false;
+
   return posts
-    .filter((post) => !post.draft)
+    .filter((post) => (includeDraft ? true : !post.draft))
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+}
+
+export function getSearchDocuments(): PostSearchDoc[] {
+  const files = getMarkdownFiles();
+
+  const docs = files.map((fileName) => {
+    const slug = fileName.replace(/\.mdx?$/, "");
+    const fullPath = path.join(postsDirectory, fileName);
+    const source = fs.readFileSync(fullPath, "utf8");
+    const { data, content } = matter(source);
+    const meta = normalizeFrontMatter(slug, data as FrontMatter, content);
+
+    return {
+      slug,
+      title: meta.title,
+      description: meta.description,
+      category: meta.category,
+      tags: meta.tags,
+      date: meta.date,
+      content: toPlainText(content),
+      draft: meta.draft,
+    };
+  });
+
+  return docs
+    .filter((doc) => !doc.draft)
+    .map((doc) => ({
+      slug: doc.slug,
+      title: doc.title,
+      description: doc.description,
+      category: doc.category,
+      tags: doc.tags,
+      date: doc.date,
+      content: doc.content,
+    }))
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 }
 
