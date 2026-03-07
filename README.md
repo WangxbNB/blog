@@ -22,6 +22,13 @@ pnpm install
 cp .env.example .env
 ```
 
+管理员后台密码在 `.env` 中配置：
+
+```bash
+ADMIN_PASSWORD="你的后台密码"
+ADMIN_SESSION_SECRET="一段随机长字符串"
+```
+
 3. 初始化数据库（SQLite）
 
 ```bash
@@ -49,6 +56,15 @@ pnpm start
 ```
 
 默认端口为 `3000`。
+
+## RSS 订阅说明
+
+- 主地址：`/rss.xml`
+- 兼容地址：`/feed.xml`
+- 本机预览：`http://localhost:3000/rss.xml`
+
+注意：上线后请把 `.env` 里的 `SITE_URL` 改成真实域名（如 `https://blog.example.com`），
+否则 RSS 中的文章链接会保留为本地地址。
 
 ## 反向代理（推荐）
 

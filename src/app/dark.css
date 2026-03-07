@@ -1,0 +1,52 @@
+/* Dedicated dark mode tuning */
+html[data-mode="dark"] .nav-shell {
+  border-color: color-mix(in oklab, var(--line), white 14%);
+  background: color-mix(in oklab, #0f172a, transparent 28%);
+  box-shadow: 0 16px 44px -34px rgba(0, 0, 0, 0.8);
+}
+
+html[data-mode="dark"] .hero-card {
+  background:
+    linear-gradient(120deg, color-mix(in oklab, var(--accent), black 72%), rgba(0, 0, 0, 0) 60%),
+    color-mix(in oklab, var(--card), black 10%);
+}
+
+html[data-mode="dark"] .panel {
+  background: color-mix(in oklab, var(--card), black 7%);
+  border-color: color-mix(in oklab, var(--line), white 8%);
+}
+
+html[data-mode="dark"] .friend-card {
+  background: color-mix(in oklab, var(--card), black 10%);
+}
+
+html[data-mode="dark"] .nav-link {
+  background: color-mix(in oklab, var(--card), black 14%);
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-mode="system"] .nav-shell {
+    border-color: color-mix(in oklab, var(--line), white 14%);
+    background: color-mix(in oklab, #0f172a, transparent 28%);
+    box-shadow: 0 16px 44px -34px rgba(0, 0, 0, 0.8);
+  }
+
+  html[data-mode="system"] .hero-card {
+    background:
+      linear-gradient(120deg, color-mix(in oklab, var(--accent), black 72%), rgba(0, 0, 0, 0) 60%),
+      color-mix(in oklab, var(--card), black 10%);
+  }
+
+  html[data-mode="system"] .panel {
+    background: color-mix(in oklab, var(--card), black 7%);
+    border-color: color-mix(in oklab, var(--line), white 8%);
+  }
+
+  html[data-mode="system"] .friend-card {
+    background: color-mix(in oklab, var(--card), black 10%);
+  }
+
+  html[data-mode="system"] .nav-link {
+    background: color-mix(in oklab, var(--card), black 14%);
+  }
+}

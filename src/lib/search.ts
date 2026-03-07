@@ -23,7 +23,19 @@ export function searchPosts(query: string): SearchablePost[] {
     tags: post.tags.join(" "),
   }));
 
+  const lowered = normalized.toLowerCase();
+  const containsMatches = posts.filter((post) =>
+    `${post.title} ${post.description} ${post.category} ${post.tags} ${post.slug}`
+      .toLowerCase()
+      .includes(lowered),
+  );
+
+  if (containsMatches.length > 0) {
+    return containsMatches;
+  }
+
   const miniSearch = new MiniSearch<SearchablePost>({
+    idField: "slug",
     fields: ["title", "description", "category", "tags"],
     storeFields: ["slug", "title", "description", "category", "tags"],
   });

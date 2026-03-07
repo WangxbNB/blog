@@ -3,7 +3,7 @@ import { getAllPostsMeta } from "@/lib/content";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const siteUrl = process.env.SITE_URL || "http://localhost:3000";
-  const staticRoutes = ["", "/archive", "/search", "/rss.xml"];
+  const staticRoutes = ["", "/archive", "/search", "/rss", "/rss.xml", "/feed.xml", "/about", "/friends"];
 
   const staticEntries = staticRoutes.map((route) => ({
     url: `${siteUrl}${route}`,
