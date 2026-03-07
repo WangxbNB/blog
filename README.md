@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 个人博客（Next.js）
 
-## Getting Started
+这是一个支持以下能力的个人博客：
 
-First, run the development server:
+- Markdown 内容管理（后续可迁移 CMS）
+- 分类 / 标签 / 归档
+- 搜索
+- 评论（自建 API + Prisma）
+- RSS、Sitemap、Robots
+
+## 本地开发
+
+1. 安装依赖
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. 配置环境变量
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+cp .env.example .env
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+3. 初始化数据库（SQLite）
 
-## Learn More
+```bash
+pnpm prisma generate
+pnpm prisma db push
+```
 
-To learn more about Next.js, take a look at the following resources:
+4. 启动开发环境
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+pnpm dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 在其他电脑运行
 
-## Deploy on Vercel
+迁移到新电脑后，只需要：
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+pnpm install
+cp .env.example .env
+pnpm prisma generate
+pnpm prisma db push
+pnpm build
+pnpm start
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+默认端口为 `3000`。
+
+## 反向代理（推荐）
+
+你可以通过两种方式反代：
+
+1. 用仓库内 `docker-compose.yml`（自带 Nginx 反代）
+2. 用你现有的 Nginx/Caddy，把流量转发到 `127.0.0.1:3000`
+
+Nginx 示例配置见 `deploy/nginx/default.conf`。
+
+## Docker 一键部署
+
+```bash
+docker compose up -d --build
+```
+
+启动后：
+
+- `app` 容器运行 Next.js
+- `nginx` 容器负责反向代理到 `app:3000`
+- SQLite 数据持久化在 `blog_data` volume
+
+更多 VPS 部署说明见 `docs/deploy-vps.md`。

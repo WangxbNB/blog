@@ -1,0 +1,26 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum CommentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Comment {
+  id        String        @id @default(cuid())
+  slug      String
+  author    String
+  content   String
+  ipHash    String
+  status    CommentStatus @default(APPROVED)
+  createdAt DateTime      @default(now())
+
+  @@index([slug, status, createdAt])
+}
